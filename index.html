@@ -347,15 +347,9 @@ html,body{background:#efe6cf}
 #uiBtn{position:absolute;left:290px;top:440px;width:30px;height:170px;display:flex;align-items:center;justify-content:center;font-family:inherit;background:#cdbf9e;color:#4a3f2a;font-size:20px;font-weight:800;border:3px solid #fff;border-radius:0 16px 16px 0;box-shadow:0 0 0 2px #d9cdb2,0 3px 6px rgba(0,0,0,.25);z-index:50;cursor:pointer;padding:0}
 #uiBtn:active{filter:brightness(.95)}
 #hallScreen:has(#botbox.uihide) #uiBtn{left:0}
-#hallScreen:has(#botbox.uihide) #panel{left:44px;top:10px;width:300px;height:120px}
 #hallScreen:has(#botbox.uihide) #botbox{display:none}
-#hallScreen:has(#botbox.uihide) #titleRow{height:56px}
-#hallScreen:has(#botbox.uihide) #roomTitle{height:56px!important;font-size:24px!important}
-#hallScreen:has(#botbox.uihide) #orgInfo{height:56px}
-#hallScreen:has(#botbox.uihide) #orgInfo #vName{font-size:38px}
-#hallScreen:has(#botbox.uihide) #orgInfo #vCount{font-size:32px!important}
-#hallScreen:has(#botbox.uihide) #noteBox,#fullBox.uihide{left:352px;width:1552px}
-#hallScreen:has(#botbox.uihide) #hall{left:60px;top:138px;transform:scale(1.153)}
+/* 상단부(장소·단체·공지)는 그대로 두고, 그 아래 남은 공간에 맞춰 좌석표만 확대: 높이 기준 (1080-136-6)/808 = 1.16배 */
+#hallScreen:has(#botbox.uihide) #hall{left:55px;top:136px;transform:scale(1.158)}
 #hallScreen.fulloff #hall{visibility:hidden}
 </style>
 </head>
@@ -763,32 +757,16 @@ html,body{background:#efe6cf}
     document.getElementById('vCount').textContent=(orgCount.value||0)+'명';
     fitName();
   }
-  // 단체명: 칸 안에 가장 크게. 한 줄 → 안 되면(닫힌 상태는 칸을 넓힌 뒤) 두 줄로 줄임. 닫힌 상태에서는 공지 칸 위치도 함께 맞춤
+  // 단체명: 칸(크기 고정) 안에 가장 크게. 한 줄 → 안 되면 두 줄로 줄임. UI를 열든 닫든 상단부 크기는 같음
   function fitName(){
     if(hallScreen.style.display==='none') return;
-    var el=document.getElementById('vName'), panelEl=document.getElementById('panel');
-    var closed=document.getElementById('botbox').classList.contains('uihide');
-    var mx=closed?38:28, mn=closed?26:18;
-    function one(){
-      el.style.whiteSpace='nowrap'; var fs=mx; el.style.fontSize=fs+'px';
-      while(fs>mn && el.scrollWidth>el.clientWidth){ fs-=2; el.style.fontSize=fs+'px'; }
-      return el.scrollWidth<=el.clientWidth;
-    }
-    function two(){
-      el.style.whiteSpace='normal'; var fs=mn+8; el.style.fontSize=fs+'px';
+    var el=document.getElementById('vName'), mx=28, mn=18, fs;
+    el.style.whiteSpace='nowrap'; fs=mx; el.style.fontSize=fs+'px';
+    while(fs>mn && el.scrollWidth>el.clientWidth){ fs-=2; el.style.fontSize=fs+'px'; }
+    if(el.scrollWidth>el.clientWidth){
+      el.style.whiteSpace='normal'; fs=mn+8; el.style.fontSize=fs+'px';
       while(fs>13 && (el.scrollHeight>el.clientHeight+1 || el.scrollWidth>el.clientWidth)){ fs-=1; el.style.fontSize=fs+'px'; }
     }
-    var W=300;
-    if(closed){
-      for(W=300; W<=520; W+=20){ panelEl.style.width=W+'px'; if(one()) break; }
-      if(W>520){ W=520; panelEl.style.width=W+'px'; two(); }
-    } else { panelEl.style.width=''; if(!one()) two(); }
-    // 공지 칸 위치 (닫힌 상태: 장소·단체 칸 오른쪽에 붙임)
-    var l=44+W+8, nb=document.getElementById('noteBox'), fb=document.getElementById('fullBox');
-    [nb,fb].forEach(function(x){
-      if(closed){ x.style.left=l+'px'; x.style.width=(1904-l)+'px'; } else { x.style.left=''; x.style.width=''; }
-    });
-    if(typeof applyTop==='function' && typeof notices!=='undefined') applyTop();
   }
 
   /* ---------- 왼쪽 패널 버튼 ---------- */
