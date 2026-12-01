@@ -332,6 +332,31 @@ html,body{background:#efe6cf}
 #autoBtns .ab:hover{background:#ffd35e;transform:translateY(-1px)}
 #autoBtns .ab:active{transform:translateY(2px);box-shadow:0 0 0 2px #d9cdb2}
 #autoBtns .soon{font-size:13px;font-weight:700;color:#a3977c}
+
+/* ===== 서랍식 UI: 왼쪽 세로 탭으로 UI를 좌우로 열고 닫음 / 닫으면 좌석표 확대 ===== */
+#noteBox{top:10px;height:120px}
+#panel{top:10px;gap:8px;height:960px}
+#titleRow{height:44px}
+#roomTitle{height:44px!important;box-sizing:border-box;padding:0 8px!important;font-size:22px!important;line-height:30px!important;display:flex;align-items:center;justify-content:center}
+#orgInfo{display:flex!important;align-items:center;height:48px;box-sizing:border-box;padding:0 10px!important;gap:8px}
+#orgInfo .k{display:none!important}
+#orgInfo #vName{font-size:28px;margin:0!important;flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-align:left;align-self:stretch;display:flex;align-items:center;line-height:1.15;word-break:keep-all;overflow-wrap:anywhere}
+#orgInfo .cnt{border:0!important;border-left:2px dashed #d9cdb2!important;padding:0 0 0 8px!important;white-space:nowrap}
+#orgInfo #vCount{font-size:26px!important}
+#botbox{margin-top:0!important;gap:8px!important}
+#uiBtn{position:absolute;left:290px;top:440px;width:30px;height:170px;display:flex;align-items:center;justify-content:center;font-family:inherit;background:#cdbf9e;color:#4a3f2a;font-size:20px;font-weight:800;border:3px solid #fff;border-radius:0 16px 16px 0;box-shadow:0 0 0 2px #d9cdb2,0 3px 6px rgba(0,0,0,.25);z-index:50;cursor:pointer;padding:0}
+#uiBtn:active{filter:brightness(.95)}
+#hallScreen:has(#botbox.uihide) #uiBtn{left:0}
+#hallScreen:has(#botbox.uihide) #panel{left:44px;top:10px;width:300px;height:120px}
+#hallScreen:has(#botbox.uihide) #botbox{display:none}
+#hallScreen:has(#botbox.uihide) #titleRow{height:56px}
+#hallScreen:has(#botbox.uihide) #roomTitle{height:56px!important;font-size:24px!important}
+#hallScreen:has(#botbox.uihide) #orgInfo{height:56px}
+#hallScreen:has(#botbox.uihide) #orgInfo #vName{font-size:38px}
+#hallScreen:has(#botbox.uihide) #orgInfo #vCount{font-size:32px!important}
+#hallScreen:has(#botbox.uihide) #noteBox,#fullBox.uihide{left:352px;width:1552px}
+#hallScreen:has(#botbox.uihide) #hall{left:60px;top:138px;transform:scale(1.153)}
+#hallScreen.fulloff #hall{visibility:hidden}
 </style>
 </head>
 <body>
@@ -366,7 +391,6 @@ html,body{background:#efe6cf}
         <div class="cnt"><span class="k">인원수</span><span id="vCount">0명</span></div>
       </div>
       <div id="botbox">
-        <button id="uiBtn" class="cb" title="UI 감추기" aria-label="UI 감추기">▲</button>
         <div class="card2" id="zoneCard">
           <h3>STEP 1 · 구역 선택</h3>
           <div id="gbox"></div>
@@ -386,6 +410,7 @@ html,body{background:#efe6cf}
         <div class="card2" id="f11Box"><span>F11을 눌러 전체화면으로<br>사용하세요.</span></div>
       </div>
     </div>
+    <button id="uiBtn" title="UI 감추기" aria-label="UI 감추기">◀</button>
     <div id="hall">
       <div id="marq"></div>
     </div>
@@ -725,8 +750,9 @@ html,body{background:#efe6cf}
   uiBtn.onclick=function(){
     var h=document.getElementById('botbox').classList.toggle('uihide');
     document.getElementById('fullBox').classList.toggle('uihide',h);   // 전체 공지의 글자 편집 버튼도 함께 숨김/표시
-    uiBtn.textContent=h?'▼':'▲'; uiBtn.title=uiBtn.ariaLabel=h?'UI 보이기':'UI 감추기';
+    uiBtn.textContent=h?'▶':'◀'; uiBtn.title=uiBtn.ariaLabel=h?'UI 보이기':'UI 감추기';
     if(h){ active=0; pending=new Set(); addMode=false; tip.style.display='none'; render(); }
+    fitName();
   };
   document.getElementById('back').onclick=function(){
     hallScreen.style.display='none'; setup.style.display='block'; hdr.style.display='flex';
@@ -737,16 +763,32 @@ html,body{background:#efe6cf}
     document.getElementById('vCount').textContent=(orgCount.value||0)+'명';
     fitName();
   }
-  // 입력한 단체명이 박스 안에서 가장 크게 보이도록 (한 줄 우선, 안 되면 두 줄)
+  // 단체명: 칸 안에 가장 크게. 한 줄 → 안 되면(닫힌 상태는 칸을 넓힌 뒤) 두 줄로 줄임. 닫힌 상태에서는 공지 칸 위치도 함께 맞춤
   function fitName(){
-    var el=document.getElementById('vName'); if(hallScreen.style.display==='none') return;
-    var fs=76; el.style.whiteSpace='nowrap';
-    el.style.fontSize=fs+'px';
-    while(fs>36 && el.scrollWidth>el.clientWidth){ fs-=2; el.style.fontSize=fs+'px'; }
-    if(el.scrollWidth>el.clientWidth){
-      el.style.whiteSpace='normal'; fs=60; el.style.fontSize=fs+'px';
-      while(fs>16 && (el.scrollHeight>fs*2.4 || el.scrollWidth>el.clientWidth)){ fs-=2; el.style.fontSize=fs+'px'; }
+    if(hallScreen.style.display==='none') return;
+    var el=document.getElementById('vName'), panelEl=document.getElementById('panel');
+    var closed=document.getElementById('botbox').classList.contains('uihide');
+    var mx=closed?38:28, mn=closed?26:18;
+    function one(){
+      el.style.whiteSpace='nowrap'; var fs=mx; el.style.fontSize=fs+'px';
+      while(fs>mn && el.scrollWidth>el.clientWidth){ fs-=2; el.style.fontSize=fs+'px'; }
+      return el.scrollWidth<=el.clientWidth;
     }
+    function two(){
+      el.style.whiteSpace='normal'; var fs=mn+8; el.style.fontSize=fs+'px';
+      while(fs>13 && (el.scrollHeight>el.clientHeight+1 || el.scrollWidth>el.clientWidth)){ fs-=1; el.style.fontSize=fs+'px'; }
+    }
+    var W=300;
+    if(closed){
+      for(W=300; W<=520; W+=20){ panelEl.style.width=W+'px'; if(one()) break; }
+      if(W>520){ W=520; panelEl.style.width=W+'px'; two(); }
+    } else { panelEl.style.width=''; if(!one()) two(); }
+    // 공지 칸 위치 (닫힌 상태: 장소·단체 칸 오른쪽에 붙임)
+    var l=44+W+8, nb=document.getElementById('noteBox'), fb=document.getElementById('fullBox');
+    [nb,fb].forEach(function(x){
+      if(closed){ x.style.left=l+'px'; x.style.width=(1904-l)+'px'; } else { x.style.left=''; x.style.width=''; }
+    });
+    if(typeof applyTop==='function' && typeof notices!=='undefined') applyTop();
   }
 
   /* ---------- 왼쪽 패널 버튼 ---------- */
@@ -1232,6 +1274,7 @@ html,body{background:#efe6cf}
   function applyNotices(){ applyTop(); applyFull(); }
   function showFull(on){
     fullBox.style.display=on?'flex':'none';
+    hallScreen.classList.toggle('fulloff',on);
     if(on){ applyFull(); fbText.focus(); }
   }
   var fullRich=makeRich(fbText,{unit:'px',sizeLabel:document.getElementById('fbSize'),colors:document.getElementById('fbColors'),
