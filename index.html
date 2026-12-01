@@ -336,13 +336,13 @@ html,body{background:#efe6cf}
 /* ===== 서랍식 UI: 왼쪽 세로 탭으로 UI를 좌우로 열고 닫음 / 닫으면 좌석표 확대 ===== */
 #noteBox{top:10px;height:120px}
 #panel{top:10px;gap:8px;height:960px}
-#titleRow{height:44px}
-#roomTitle{height:44px!important;box-sizing:border-box;padding:0 8px!important;font-size:22px!important;line-height:30px!important;display:flex;align-items:center;justify-content:center}
-#orgInfo{display:flex!important;align-items:center;height:48px;box-sizing:border-box;padding:0 10px!important;gap:8px}
+#titleRow{height:56px}
+#roomTitle{height:56px!important;box-sizing:border-box;padding:0 8px!important;font-size:25px!important;line-height:34px!important;display:flex;align-items:center;justify-content:center}
+#orgInfo{display:flex!important;align-items:center;height:56px;box-sizing:border-box;padding:0 10px!important;gap:8px}
 #orgInfo .k{display:none!important}
-#orgInfo #vName{font-size:28px;margin:0!important;flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-align:left;align-self:stretch;display:flex;align-items:center;line-height:1.15;word-break:keep-all;overflow-wrap:anywhere}
+#orgInfo #vName{font-size:34px;margin:0!important;flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-align:left;align-self:stretch;display:flex;align-items:center;line-height:1.15;word-break:keep-all;overflow-wrap:anywhere}
 #orgInfo .cnt{border:0!important;border-left:2px dashed #d9cdb2!important;padding:0 0 0 8px!important;white-space:nowrap}
-#orgInfo #vCount{font-size:26px!important}
+#orgInfo #vCount{font-size:30px!important}
 #botbox{margin-top:0!important;gap:8px!important}
 #uiBtn{position:absolute;left:290px;top:440px;width:30px;height:170px;display:flex;align-items:center;justify-content:center;font-family:inherit;background:#cdbf9e;color:#4a3f2a;font-size:20px;font-weight:800;border:3px solid #fff;border-radius:0 16px 16px 0;box-shadow:0 0 0 2px #d9cdb2,0 3px 6px rgba(0,0,0,.25);z-index:50;cursor:pointer;padding:0}
 #uiBtn:active{filter:brightness(.95)}
@@ -760,7 +760,7 @@ html,body{background:#efe6cf}
   // 단체명: 칸(크기 고정) 안에 가장 크게. 한 줄 → 안 되면 두 줄로 줄임. UI를 열든 닫든 상단부 크기는 같음
   function fitName(){
     if(hallScreen.style.display==='none') return;
-    var el=document.getElementById('vName'), mx=28, mn=18, fs;
+    var el=document.getElementById('vName'), mx=34, mn=18, fs;
     el.style.whiteSpace='nowrap'; fs=mx; el.style.fontSize=fs+'px';
     while(fs>mn && el.scrollWidth>el.clientWidth){ fs-=2; el.style.fontSize=fs+'px'; }
     if(el.scrollWidth>el.clientWidth){
